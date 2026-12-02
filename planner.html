@@ -242,6 +242,96 @@ const T=todayK();
 const ui={tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
 try{const u=JSON.parse(localStorage.getItem(LS+"-ui")||"{}");if(u.tab)ui.tab=u.tab;if(u.proj)ui.proj=u.proj}catch(e){}
 
+
+/* ---------- contenu importé depuis tes planners (appliqué une seule fois) ---------- */
+const SEED_ID="planners-2026-12-02";
+const SEED={
+ tfg:[
+  ["Lire le guide, le plan de travail et la checklist","2026-11-23",1,"Texte généré par IA, bibliographie inventée ou titre modifié = NO APTO."],
+  ["Finaliser la PICO principale (assistée vs non assistée)","2026-11-30",0,"En cours · Définir ce que « asistida » inclut (cordes, manuelle, sling…)."],
+  ["Installer Zotero ou Mendeley (style APA 7)","2026-11-30",1,"Enregistrer chaque source dès qu'on la lit, avec son DOI."],
+  ["Écrire au tuteur pour fixer un calendrier de réunions","2026-12-01",1,"La présence aux réunions est notée."],
+  ["Formuler la PICO secondaire (facteurs de risque)","2026-12-07",0,"Le titre officiel parle de « métodos y factores ». Liste fermée de 5–8 facteurs."],
+  ["Rédiger les objectifs (infinitif) et l'hypothèse","2026-12-14",0,"Exigés dès la 1re entrega."],
+  ["Définir les critères d'inclusion et d'exclusion","2026-12-14",0,"10 % de la note du tribunal : ils doivent correspondre aux résultats de la recherche."],
+  ["Lancer les recherches dans au moins 2 bases (PubMed, Scopus, WoS)","2027-01-08",0,"10 % de la note. Noter date, équation, nb de résultats."],
+  ["Supprimer les doublons et trier par titre/résumé","2027-01-22",0,"Compter à chaque étape : ces chiffres alimentent le PRISMA."],
+  ["Rédiger l'esquema de la revisión avec citations APA","2027-02-01",0,"Esquema + pregunta + hipótesis + objetivos + références."],
+  ["Envoyer le brouillon au tuteur","2027-02-05",0,"Au moins 1 semaine avant chaque échéance."],
+  ["★ 1re entrega du borrador","2027-02-15",0,"Word (.docx), TFG_n°, avant 23:59. Le titre ne peut plus changer ensuite."],
+  ["Lire en texte complet et faire la sélection finale","2027-02-26",0,"Noter le motif d'exclusion de chaque article écarté."],
+  ["Construire le diagramme PRISMA","2027-03-05",0,"Identification → tri → éligibilité → inclus."],
+  ["Remplir le tableau d'extraction des données","2027-03-12",0,"Pour la note max : tableaux comparatifs + figures."],
+  ["Material y métodos (avec la déclaration d'usage de l'IA)","2027-03-15",0,"Déclaration IA obligatoire : outils, fonctions, phases, exemples de prompts."],
+  ["Introducción","2027-03-22",0,"10 % : antécédents + état actuel + justification."],
+  ["Borrador de Resultados","2027-03-26",0,"Synthèse narrative + PRISMA + tableau d'extraction."],
+  ["Envoyer le brouillon au tuteur (2e entrega)","2027-03-29",0,"Au moins 1 semaine avant l'échéance."],
+  ["★ 2e entrega du borrador","2027-04-05",0,"Intro + objetivos + metodología + borrador de resultados. Word, avant 23:59."],
+  ["Passer le test de similitude (Turnitin)","2027-04-16",0,"Une seule fois. Max 30 % hors bibliographie."],
+  ["Analyse bibliométrique + Resultados finaux","2027-04-19",0,"Exigée pour la note max."],
+  ["★ Déclaration d'originalité, permiso de divulgación, encuesta","2027-04-22",0,"Modèles sur le Campus Virtual. Avant 23:59."],
+  ["Discusión","2027-04-26",0,"Répondre à l'objectif principal ET aux secondaires. Comparer, pas seulement décrire."],
+  ["Conclusión + Sostenibilidad","2027-04-30",0,"Une conclusion par objectif. Sostenibilidad : 150–200 mots, ODS."],
+  ["Resumen/Abstract + vérifier la bibliographie","2027-05-03",0,"200–250 mots, 1er mot-clé = Veterinaria. 50 références max, vérifier les DOI."],
+  ["Envoyer le brouillon complet au tuteur","2027-05-03",0,"2 semaines avant pour avoir le temps de corriger."],
+  ["Corrections + mise en forme","2027-05-12",0,"20–30 p., marges 3/2,5 cm, Calibri/Arial 11, interligne 1,5, justifié."],
+  ["Préparer la version anonyme + la version complète en PDF","2027-05-14",0,"Anonyme : sans noms ni remerciements, avec le bon n° de TFG."],
+  ["★ Entrega final du manuscrit","2027-05-17",0,"PDF, TFG_n°, avant 23:59. Extraordinaire : 14/06/2027."],
+  ["Préparer la présentation (10 min max)","2027-05-28",0,"Logo en haut à gauche, Calibri 20 min., rien hors manuscrit."],
+  ["Déposer la présentation sur le Campus Virtual","",0,"Date fixée 2 semaines avant la défense. PPTX, TFG_n°."],
+  ["★ Défense orale","",0,"Annoncée au moins 5 jours ouvrables avant. 40 % de la note."]
+ ],
+ alma:[
+  ["Reel J-3 : test du stand + pièce exclusive","2026-12-03",0,"Installation en accéléré, boîte fermée « seulement à la pop-up ». Fin : lieu, date, horaires."],
+  ["Faire un test de montage du stand","2026-12-03",0,"À filmer pour le Reel J-3."],
+  ["Reel J-1 : la dernière nuit","2026-12-05",0,"Dernières créoles, étiquetage, valise prête, compteur final."],
+  ["Tout ranger dans des boîtes étiquetées","2026-12-05",0,"La veille"],
+  ["Vérifier l'horaire d'installation avec la galerie","2026-12-05",0,"La veille"],
+  ["Charger téléphone et terminal","2026-12-05",0,"La veille"],
+  ["Jour J : stories toute la journée + Reel du soir","2026-12-06",0,"Ouverture, stand, un message par heure, fermeture."],
+  ["Reel J+2 : le bilan chiffré","2026-12-08",0,"Reprendre les post-it du 27/11 + créoles vendues, CA, bénéfice, gain à l'heure."],
+  ["90 créoles (compteur)","",0,"Les bijoux"],
+  ["La pièce exclusive pop-up","",0,"Les bijoux"],
+  ["Les créoles « patients »","",0,"Les bijoux"],
+  ["Nappe / tissu vieux rose (≈ 2 m, jusqu'au sol)","",0,"Le stand"],
+  ["Caisses ou supports pour faire 3 hauteurs","",0,"Le stand"],
+  ["Présentoirs à créoles","",0,"Le stand"],
+  ["Miroir","",0,"Le stand"],
+  ["Enseigne Alma Rosa","",0,"Le stand"],
+  ["Étiquettes prix","",0,"Prix et présentation"],
+  ["Ardoise avec les prix par catégorie","",0,"Prix et présentation"],
+  ["Cartes bijoux à ton logo","",0,"Prix et présentation"],
+  ["Terminal de paiement (chargé et testé)","",0,"Vente et emballage"],
+  ["Monnaie (pièces et petits billets)","",0,"Vente et emballage"],
+  ["Sachets / pochettes roses","",0,"Vente et emballage"],
+  ["Boîtes kraft Alma Rosa","",0,"Vente et emballage"],
+  ["QR code vers ton Instagram et ton site","",0,"Vente et emballage"]
+ ],
+ scrubs:[
+  ["Tourner la réponse de Chocolat (créneau S&I) · 15 h","2026-11-24",0,""],
+  ["Publier le carrousel Valeurs usuelles · 18 h 30","2026-11-24",0,""],
+  ["Publier Cas #3 Chocolat, partie 2 (réponse) · 19 h","2026-11-25",0,""],
+  ["Tourner Ulysse parties 1 et 2 (+ vidéo Black Friday) · 15 h – 18 h","2026-11-26",0,""],
+  ["Publier Black Friday · 19 h","2026-11-27",0,""],
+  ["Publier Cas #4 Ulysse, partie 1 · 18 h 30","2026-11-30",0,""],
+  ["Publier Cas #4 Ulysse, partie 2 (réponse) · 19 h","2026-12-01",0,""],
+  ["Publier le carrousel Poche de blouse · 19 h","2026-12-02",0,""],
+  ["Préparer le Cas #5 Noisette","",0,"Prévu pour la semaine prochaine."]
+ ],
+ events:[
+  {title:"Pop-up Alma Rosa",start:"2026-12-06",end:"2026-12-07",allDay:true,loc:"Galería Pop Up, Espacio Rastro, Calle San Cayetano 5, Madrid"},
+  {title:"TFG · Entrega final du manuscrit",start:"2027-05-17",end:"2027-05-18",allDay:true,loc:"Campus Virtual, avant 23:59"}
+ ]
+};
+function applySeed(){
+  if((S.seeds||[]).includes(SEED_ID))return false;
+  for(const p of ["tfg","alma","scrubs"]){const have=new Set(S.projects[p].tasks.map(t=>t.text));
+    for(const [text,date,done,note] of SEED[p])if(!have.has(text))S.projects[p].tasks.push({id:uid(),text,date,done:!!done,note:note||""})}
+  const haveEv=new Set(S.events.map(e=>e.title+e.start));
+  for(const e of SEED.events)if(!haveEv.has(e.title+e.start))S.events.push(Object.assign({id:uid(),src:"manual"},e));
+  S.seeds=(S.seeds||[]).concat([SEED_ID]);save();return true;
+}
+
 /* ---------- persistence: claude db (synced) + local mirror ---------- */
 let dbDoc=null,lastJson=JSON.stringify(S),timer=null,saving=false,again=false;
 function save(){lastJson=JSON.stringify(S);try{localStorage.setItem(LS,lastJson)}catch(e){}if(dbDoc){clearTimeout(timer);timer=setTimeout(flush,600)}}
@@ -264,6 +354,7 @@ async function connect(tries){
       if(snap.metadata&&snap.metadata.hasPendingWrites)return;
       if(snap.exists){const d=snap.data();if(d&&typeof d.s==="string"&&d.s!==lastJson){try{S=migrate(JSON.parse(d.s));lastJson=d.s;localStorage.setItem(LS,d.s)}catch(e){}render()}}
       else if(first){flush()}
+      if(first&&applySeed())render();
       first=false;setSync("ok");
     },()=>setSync("err"));
   }catch(e){setSync("local")}
@@ -357,7 +448,7 @@ function head(eyebrow,title,sub){return`<header class="top"><div class="stack" s
 function evRow(e){const time=e.allDay?"Journée":e.start.slice(11,16);
   return`<div class="ev c-sky"><span class="time">${time}</span><span class="stripe"></span><div class="grow"><div style="font-weight:700">${esc(e.title)}</div>${e.loc?`<div class="small muted">${esc(e.loc)}</div>`:""}${!e.allDay&&e.end?`<div class="small muted">jusqu'à ${e.end.slice(11,16)}</div>`:""}</div>${e.src==="manual"?`<button class="x" data-act="delEvent" data-id="${e.id}" aria-label="Supprimer l'événement">×</button>`:""}</div>`}
 function taskRow(p,t,showProj){const c=PROJ[p].color;const late=t.date&&!t.done&&t.date<T;
-  return`<div class="item c-${c} ${t.done?"done":""}">${chk(t.done,"toggleTask",`data-p="${p}" data-id="${t.id}"`)}<div class="t">${esc(t.text)}${showProj?` <span class="chip">${PROJ[p].name}</span>`:""}</div>${t.date&&!showProj?`<span class="chip ${late?"late":""}">${relDay(t.date)}</span>`:""}<button class="x" data-act="delTask" data-p="${p}" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
+  return`<div class="item c-${c} ${t.done?"done":""}">${chk(t.done,"toggleTask",`data-p="${p}" data-id="${t.id}"`)}<div class="t">${esc(t.text)}${showProj?` <span class="chip">${PROJ[p].name}</span>`:""}${t.note&&!showProj?`<div class="small muted">${esc(t.note)}</div>`:""}</div>${t.date&&!showProj?`<span class="chip ${late?"late":""}">${relDay(t.date)}</span>`:""}<button class="x" data-act="delTask" data-p="${p}" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
 function sessRow(s,showDate){const sb=subj(s.subj);const c=sb?sb.color:"sky";
   return`<div class="item c-${c} ${s.done?"done":""}">${chk(s.done,"toggleSess",`data-id="${s.id}"`)}<div class="t"><b>${esc(sb?sb.name:"Révision")}</b>${s.topic?` · ${esc(s.topic)}`:""}</div>${showDate?`<span class="chip">${relDay(s.date)}</span>`:""}<button class="x" data-act="delSess" data-id="${s.id}" aria-label="Supprimer">×</button></div>`}
 
@@ -562,6 +653,7 @@ document.addEventListener("change",e=>{
   r.readAsText(file);
 });
 
+applySeed();
 render();
 connect(0);
 })();
