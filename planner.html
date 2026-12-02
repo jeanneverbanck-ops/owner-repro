@@ -153,9 +153,24 @@ details[open]>summary::after{content:" −"}
 .ring{flex:none}
 .empty{padding:14px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.9rem;text-align:center}
 
+/* candidatures */
+.stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat4 div{background:var(--surface);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
+.stat4 b{display:block;font-family:var(--f-display);font-size:1.4rem}
+.stat4 span{font-size:.7rem;color:var(--muted);font-weight:700}
+.cand{display:flex;flex-direction:column;gap:10px}
+.cand-head{border:0;background:none;padding:0;text-align:left;display:flex;gap:10px;align-items:flex-start;width:100%}
+.st{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;border:0}
+.st-0{background:var(--sunk);color:var(--muted)} .st-1{background:var(--butter-soft)} .st-2{background:var(--sky-soft)} .st-3{background:var(--lav-soft)}
+.st-4{background:var(--peach-soft)} .st-5{background:var(--sage-soft)} .st-6{background:var(--rose-soft)} .st-7{background:var(--sunk);color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fgrid label{display:flex;flex-direction:column;gap:3px;font-size:.74rem;font-weight:700;color:var(--muted);min-width:0}
+.fgrid label.full{grid-column:1/-1}
+.fgrid .field{flex:none;width:100%;color:var(--ink);font-weight:400;font-size:.92rem}
+.chip.soon{background:var(--rose-soft)}
 /* tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-.tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.68rem;font-weight:700;color:var(--muted);border-radius:12px}
 .tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{color:var(--ink)}
@@ -234,12 +249,12 @@ const QUOTES=[
 
 /* ---------- state ---------- */
 const LS="petit-planner-v1";
-function blank(){return{v:1,events:[],cals:[],projects:{tfg:{tasks:[],notes:{}},alma:{tasks:[],notes:{}},scrubs:{tasks:[],notes:{}}},habits:{},subjects:[],sessions:[],perso:[]}}
+function blank(){return{v:1,events:[],cals:[],projects:{tfg:{tasks:[],notes:{}},alma:{tasks:[],notes:{}},scrubs:{tasks:[],notes:{}}},habits:{},subjects:[],sessions:[],perso:[],cands:[]}}
 function migrate(s){const b=blank();s=Object.assign(b,s||{});for(const p in PROJ){s.projects[p]=Object.assign({tasks:[],notes:{}},s.projects[p]||{})}return s}
 let S=blank();
 try{const raw=localStorage.getItem(LS);if(raw)S=migrate(JSON.parse(raw))}catch(e){}
 const T=todayK();
-const ui={tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
+const ui={cfilter:"todo",openCand:null,tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
 try{const u=JSON.parse(localStorage.getItem(LS+"-ui")||"{}");if(u.tab)ui.tab=u.tab;if(u.proj)ui.proj=u.proj}catch(e){}
 
 
@@ -332,6 +347,32 @@ function applySeed(){
   S.seeds=(S.seeds||[]).concat([SEED_ID]);save();return true;
 }
 
+const CSTATUS=["À préparer","Prête","Envoyée","Entretien","Liste d'attente","Acceptée","Refusée","Abandonnée"];
+const CTYPES=["Internat rotatoire","Internat spécialisé","Clinicat / Résidence"];
+const CAND_SEED_ID="candidatures-2026-12-02";
+const CAND_SEED=[
+ {name:"VetSpecialistes SA",type:"",deadline:"",status:"À préparer",city:"Grand-Saconnex (Genève), Suisse",contact:"info@vetspecialistes.ch · +41 22 708 11 33",link:"https://vetspecialistes.ch/internats/",notes:"3 postes d'internat, début octobre 2027. Date limite et pièces demandées à confirmer."},
+ {name:"Medivet",type:"Internat rotatoire",deadline:"2026-12-20",status:"Prête"},
+ {name:"Clinique vet des Ducs de Bourgogne",type:"Clinicat / Résidence",deadline:"2027-02-28",status:"À préparer",city:"Dijon, France",contact:"rh@vetddb.fr"},
+ {name:"Assistanat généraliste HOPIA",type:"Clinicat / Résidence",deadline:"2027-01-01",status:"À préparer",city:"Guyancourt (Paris)"},
+ {name:"Eolia-TEMAVET",type:"Clinicat / Résidence",deadline:"",status:"À préparer",city:"Sorgues (Avignon)"},
+ {name:"Aquivet CHV AniCura",type:"Internat rotatoire",deadline:"2027-01-31",status:"",city:"Bordeaux"},
+ {name:"Progressvet",type:"",deadline:"2027-02-01",status:"À préparer",reco:"2"},
+ {name:"CHV Pommery",type:"",deadline:"",status:"",city:"Reims"},
+ {name:"CHV Frégis",type:"",deadline:"",status:""},
+ {name:"CHV Aquivet",type:"",deadline:"",status:""},
+ {name:"CHV Atlantia",type:"",deadline:"",status:""}
+];
+function applyCandSeed(){
+  if((S.seeds||[]).includes(CAND_SEED_ID))return false;
+  const have=new Set(S.cands.map(c=>c.name));
+  for(const c of CAND_SEED)if(!have.has(c.name))S.cands.push(Object.assign({id:uid(),type:"",deadline:"",status:"",sent:"",reco:"",interview:"",answer:"",city:"",contact:"",link:"",notes:""},c));
+  S.seeds=(S.seeds||[]).concat([CAND_SEED_ID]);save();return true;
+}
+const cOpen=c=>!c.status||c.status==="À préparer"||c.status==="Prête";
+const cDone=c=>["Acceptée","Refusée","Abandonnée"].includes(c.status);
+function candEventsOn(k){const r=[];for(const c of S.cands){if(c.deadline===k&&cOpen(c))r.push({c,what:"Date limite"});if(c.interview===k)r.push({c,what:"Entretien"});if(c.answer===k&&!cDone(c))r.push({c,what:"Réponse attendue"})}return r}
+
 /* ---------- persistence: claude db (synced) + local mirror ---------- */
 let dbDoc=null,lastJson=JSON.stringify(S),timer=null,saving=false,again=false;
 function save(){lastJson=JSON.stringify(S);try{localStorage.setItem(LS,lastJson)}catch(e){}if(dbDoc){clearTimeout(timer);timer=setTimeout(flush,600)}}
@@ -354,7 +395,7 @@ async function connect(tries){
       if(snap.metadata&&snap.metadata.hasPendingWrites)return;
       if(snap.exists){const d=snap.data();if(d&&typeof d.s==="string"&&d.s!==lastJson){try{S=migrate(JSON.parse(d.s));lastJson=d.s;localStorage.setItem(LS,d.s)}catch(e){}render()}}
       else if(first){flush()}
-      if(first&&applySeed())render();
+      if(first){const a=applySeed(),b2=applyCandSeed();if(a||b2)render()}
       first=false;setSync("ok");
     },()=>setSync("err"));
   }catch(e){setSync("local")}
@@ -479,6 +520,8 @@ function vHome(){
   for(const p in PROJ){const ts=S.projects[p].tasks,open=ts.filter(t=>!t.done).length,f=ts.length?(ts.length-open)/ts.length:0;
     h+=`<button class="tile c-${PROJ[p].color}" data-act="openProj" data-p="${p}"><b>${PROJ[p].name}</b><span class="big num">${open}</span><span class="small muted">à faire</span><div class="bar" style="background:var(--surface)"><i style="width:${f*100}%"></i></div></button>`}
   h+=`</div></section>`;
+  {const nx=S.cands.filter(c=>cOpen(c)&&c.deadline&&c.deadline>=T).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];
+   if(nx){const n=diffDays(T,nx.deadline);h+=`<button class="tint row c-lav" data-act="go" data-tab="cand" style="border:0;text-align:left;width:100%"><div class="grow"><span class="eyebrow">Candidatures internat</span><h2>${esc(nx.name)}</h2><p class="small muted">Date limite ${n===0?"aujourd'hui":"dans "+n+" jour"+(n>1?"s":"")} · ${fmt(nx.deadline,{day:"numeric",month:"long"})} · ${esc(nx.status||"pas commencée")}</p></div><span class="muted">›</span></button>`}}
   if(exams.length){const e=exams[0],n=diffDays(T,e.exam);
     h+=`<button class="tint row c-${e.color}" data-act="go" data-tab="rev" style="border:0;text-align:left;width:100%">${ring(subjProgress(e),62,e.color,Math.round(subjProgress(e)*100)+"%")}<div class="grow"><span class="eyebrow">Prochain examen</span><h2>${esc(e.name)}</h2><p class="small muted">${n===0?"Aujourd'hui":"Dans "+n+" jour"+(n>1?"s":"")} · ${fmt(e.exam,{day:"numeric",month:"long"})}</p></div></button>`}
   return h;
@@ -486,11 +529,12 @@ function vHome(){
 
 function vAgenda(){
   let h=head("Planning","Agenda","Tes événements Apple, tes tâches datées et tes révisions.");
-  const dots=k=>{const r=[];if(eventsOn(k).length)r.push("sky");tasksOn(k).forEach(x=>r.push(PROJ[x.p].color));sessionsOn(k).forEach(s=>{const sb=subj(s.subj);r.push(sb?sb.color:"butter")});return[...new Set(r)]};
+  const dots=k=>{const r=[];if(eventsOn(k).length)r.push("sky");if(candEventsOn(k).length)r.push("lav");tasksOn(k).forEach(x=>r.push(PROJ[x.p].color));sessionsOn(k).forEach(s=>{const sb=subj(s.subj);r.push(sb?sb.color:"butter")});return[...new Set(r)]};
   h+=`<section class="card c-sky">${monthHead(ui.amonth,"amonth")}${monthGrid(ui.amonth,ui.aday,dots,"aday")}</section>`;
-  const evs=eventsOn(ui.aday),tasks=tasksOn(ui.aday),sess=sessionsOn(ui.aday);
+  const evs=eventsOn(ui.aday),tasks=tasksOn(ui.aday),sess=sessionsOn(ui.aday),ce=candEventsOn(ui.aday);
   h+=`<section class="card stack"><h2>${cap(fmt(ui.aday,{weekday:"long",day:"numeric",month:"long"}))}</h2>`;
-  if(!evs.length&&!tasks.length&&!sess.length)h+=`<div class="empty">Journée libre.</div>`;
+  if(!evs.length&&!tasks.length&&!sess.length&&!ce.length)h+=`<div class="empty">Journée libre.</div>`;
+  if(ce.length)h+=`<div>${ce.map(x=>`<div class="ev c-lav"><span class="time">${x.what==="Entretien"?"Entretien":"Internat"}</span><span class="stripe"></span><div class="grow"><b>${esc(x.c.name)}</b><div class="small muted">${x.what}</div></div></div>`).join("")}</div>`;
   if(evs.length)h+=`<div>${evs.map(evRow).join("")}</div>`;
   if(tasks.length)h+=`<div class="list">${tasks.map(x=>taskRow(x.p,x.t,true)).join("")}</div>`;
   if(sess.length)h+=`<div class="list">${sess.map(s=>sessRow(s)).join("")}</div>`;
@@ -578,19 +622,52 @@ function vRev(){
   return h;
 }
 
+function candRow(c){
+  const si=CSTATUS.indexOf(c.status),open=ui.openCand===c.id;
+  let dl="";if(c.deadline&&cOpen(c)){const n=diffDays(T,c.deadline);dl=`<span class="chip num ${n<=14?"soon":""}">${n<0?"Dépassée":n===0?"Aujourd'hui":"J-"+n}</span>`}
+  else if(c.interview&&c.interview>=T)dl=`<span class="chip c-lav">Entretien ${fmt(c.interview,{day:"numeric",month:"short"})}</span>`;
+  let h=`<div class="card cand c-lav"><button class="cand-head" data-act="openCand" data-id="${c.id}" aria-expanded="${open}"><div class="grow stack" style="gap:4px"><b style="font-family:var(--f-display);font-size:1rem">${esc(c.name)}</b><span class="small muted">${[c.type,c.city].filter(Boolean).map(esc).join(" · ")||"Type et ville à compléter"}</span><span class="row wrap" style="gap:6px"><span class="st st-${si<0?0:si}">${esc(c.status||"Pas commencée")}</span>${c.deadline?`<span class="small muted">limite ${fmt(c.deadline,{day:"numeric",month:"short",year:"numeric"})}</span>`:""}</span></div>${dl}</button>`;
+  if(open){
+    const f=(k,l,type,full)=>`<label class="${full?"full":""}">${l}<input class="field" type="${type||"text"}" data-cf="${k}" data-id="${c.id}" value="${esc(c[k]||"")}"></label>`;
+    h+=`<div class="fgrid">
+    <label>Statut<select class="field" data-cf="status" data-id="${c.id}"><option value="">Pas commencée</option>${CSTATUS.map(x=>`<option ${x===c.status?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>Type<select class="field" data-cf="type" data-id="${c.id}"><option value="">—</option>${CTYPES.map(x=>`<option ${x===c.type?"selected":""}>${x}</option>`).join("")}</select></label>
+    ${f("deadline","Date limite","date")}${f("sent","Date d'envoi","date")}${f("interview","Entretien le","date")}${f("answer","Réponse attendue","date")}
+    ${f("reco","Lettres de reco","text")}${f("city","Ville / pays")}${f("contact","Contact","text",true)}${f("link","Lien","url",true)}
+    <label class="full">Notes<textarea class="field" data-cf="notes" data-id="${c.id}" rows="3">${esc(c.notes||"")}</textarea></label></div>`;
+    h+=`<div class="row between wrap">${/^https:\/\//.test(c.link||"")?`<a class="ghost" href="${esc(c.link)}" target="_blank" rel="noopener">Ouvrir l'annonce ↗</a>`:"<span></span>"}<button class="btn line" data-act="delCand" data-id="${c.id}">${ui.confirm===c.id?"Confirmer la suppression":"Supprimer"}</button></div>`;
+  }
+  return h+`</div>`;
+}
+function vCand(){
+  const C=S.cands;let h=head("Candidatures","Internats & clinicats","Suis chaque dossier, de la préparation à la réponse.");
+  const sent=C.filter(c=>c.sent||(c.status&&!cOpen(c)&&c.status!=="Abandonnée")).length;
+  h+=`<div class="stat4"><div><b class="num">${C.length}</b><span>Dossiers</span></div><div><b class="num">${sent}</b><span>Envoyées</span></div><div><b class="num">${C.filter(c=>c.status==="Entretien").length}</b><span>Entretiens</span></div><div><b class="num">${C.filter(c=>c.status==="Acceptée").length}</b><span>Acceptées</span></div></div>`;
+  const next=C.filter(c=>cOpen(c)&&c.deadline&&c.deadline>=T).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];
+  if(next){const n=diffDays(T,next.deadline);h+=`<section class="tint c-lav row"><div class="grow"><span class="eyebrow">Prochaine date limite</span><h2>${esc(next.name)}</h2><p class="small muted">${cap(fmt(next.deadline,{weekday:"long",day:"numeric",month:"long"}))} · ${n===0?"aujourd'hui":"dans "+n+" jour"+(n>1?"s":"")}</p></div></section>`}
+  const F=[["todo","À faire",cOpen],["wip","En cours",c=>["Envoyée","Entretien","Liste d'attente"].includes(c.status)],["done","Terminées",cDone],["all","Toutes",()=>true]];
+  const cur=F.find(x=>x[0]===ui.cfilter)||F[0];
+  h+=`<div class="seg">${F.map(([id,l,fn])=>`<button aria-pressed="${cur[0]===id}" data-act="cfilter" data-v="${id}">${l} <span class="num">${C.filter(fn).length}</span></button>`).join("")}</div>`;
+  const list=C.filter(cur[2]).sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")||a.name.localeCompare(b.name));
+  h+=list.length?`<div class="stack" style="gap:10px">${list.map(candRow).join("")}</div>`:`<div class="empty">Aucune candidature dans cette catégorie.</div>`;
+  h+=`<form class="add card c-lav" data-form="addCand"><input class="field" id="cand-name" name="name" placeholder="Nouvel établissement" required autocomplete="off"><select class="field sm" name="type" aria-label="Type"><option value="">Type</option>${CTYPES.map(x=>`<option>${x}</option>`).join("")}</select><input class="field sm" type="date" name="deadline" aria-label="Date limite"><button class="btn">Ajouter</button></form>`;
+  return h;
+}
+
 /* ---------- tabs ---------- */
 const ICONS={
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   agenda:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   proj:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
   well:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
-  rev:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>'
+  rev:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',
+  cand:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'
 };
-const TABS=[["home","Accueil","rose"],["agenda","Agenda","sky"],["proj","Projets","lav"],["well","Bien-être","peach"],["rev","Révisions","sage"]];
+const TABS=[["home","Accueil","rose"],["agenda","Agenda","sky"],["proj","Projets","lav"],["well","Bien-être","peach"],["rev","Révisions","sage"],["cand","Internats","lav"]];
 const app=document.getElementById("app"),tabs=document.getElementById("tabs");
 function render(){
   const ae=document.activeElement,fid=ae&&ae.id&&app.contains(ae)?ae.id:null;
-  const v={home:vHome,agenda:vAgenda,proj:vProj,well:vWell,rev:vRev}[ui.tab]||vHome;
+  const v={home:vHome,agenda:vAgenda,proj:vProj,well:vWell,rev:vRev,cand:vCand}[ui.tab]||vHome;
   app.innerHTML=`<div class="stack" style="gap:16px">${v()}</div>`;
   tabs.innerHTML=TABS.map(([id,l,c])=>`<button class="tab c-${c}" data-act="go" data-tab="${id}" ${ui.tab===id?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>${l}</button>`).join("");
   if(fid){const el=document.getElementById(fid);if(el)el.focus()}
@@ -601,7 +678,7 @@ function render(){
 function findTask(p,id){return S.projects[p].tasks.find(t=>t.id===id)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=b.dataset;
-  if(a!=="delSubj")ui.confirm=null;
+  if(a!=="delSubj"&&a!=="delCand")ui.confirm=null;
   switch(a){
     case"go":ui.tab=D.tab;render();scrollTo(0,0);return;
     case"openProj":ui.tab="proj";ui.proj=D.p;ui.pview="list";render();scrollTo(0,0);return;
@@ -622,6 +699,9 @@ document.addEventListener("click",e=>{
     case"habit":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));d[D.h]=!d[D.h];save();break}
     case"water":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));const n=+D.n;d.water=(d.water===n)?n-1:n;save();break}
     case"pages":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));d.read=Math.max(0,(d.read||0)+ +D.n);save();break}
+    case"openCand":ui.openCand=ui.openCand===D.id?null:D.id;break;
+    case"cfilter":ui.cfilter=D.v;break;
+    case"delCand":if(ui.confirm===D.id){S.cands=S.cands.filter(c=>c.id!==D.id);ui.confirm=null;save()}else ui.confirm=D.id;break;
     case"togglePerso":{const t=S.perso.find(x=>x.id===D.id);if(t){t.done=!t.done;save()}break}
     case"delPerso":S.perso=S.perso.filter(x=>x.id!==D.id);save();break;
     case"clearPerso":S.perso=S.perso.filter(x=>!x.done);save();break;
@@ -643,6 +723,7 @@ document.addEventListener("submit",e=>{
     case"addEvent":{const title=(v.title||"").trim();if(!title||!v.date)return;const allDay=!v.from;
       const start=allDay?v.date:v.date+"T"+v.from;const end=allDay?addDays(v.date,1):v.date+"T"+(v.to||v.from);
       S.events.push({id:uid(),title,start,end,allDay,loc:"",src:"manual"});ui.aday=v.date;break}
+    case"addCand":{const name=(v.name||"").trim();if(!name)return;const c={id:uid(),name,type:v.type||"",deadline:v.deadline||"",status:"À préparer",sent:"",reco:"",interview:"",answer:"",city:"",contact:"",link:"",notes:""};S.cands.push(c);ui.openCand=c.id;ui.cfilter="todo";break}
     case"addPerso":{const text=(v.text||"").trim();if(!text)return;S.perso.push({id:uid(),text,done:false});break}
     case"addSubj":{const name=(v.name||"").trim();if(!name)return;const s={id:uid(),name,exam:v.exam||"",color:COLORS[S.subjects.length%COLORS.length],chapters:[]};S.subjects.push(s);ui.openSubj=s.id;break}
     case"addChap":{const s=subj(D.s),name=(v.name||"").trim();if(!s||!name)return;s.chapters.push({id:uid(),name,level:0});break}
@@ -657,13 +738,15 @@ document.addEventListener("input",e=>{
   S.projects[ui.proj].notes[ui.pweek]=t.value;clearTimeout(noteTimer);noteTimer=setTimeout(save,700);
 });
 document.addEventListener("change",e=>{
+  const cf=e.target.dataset&&e.target.dataset.cf;
+  if(cf){const c=S.cands.find(x=>x.id===e.target.dataset.id);if(c){c[cf]=e.target.value;if(cf==="status"&&e.target.value==="Envoyée"&&!c.sent)c.sent=T;save();render()}return}
   if(e.target.id!=="ics")return;const file=e.target.files&&e.target.files[0];if(!file)return;
   const r=new FileReader();r.onload=()=>{let msg;try{const res=importICS(String(r.result),file.name);msg=`« ${res.name} » : ${res.n} événements importés.`}catch(err){msg="Ce fichier n'a pas pu être lu. Vérifie qu'il s'agit bien d'un export .ics."}
     render();const m=document.getElementById("icsmsg");if(m)m.textContent=msg};
   r.readAsText(file);
 });
 
-applySeed();
+applySeed();applyCandSeed();
 render();
 connect(0);
 })();
