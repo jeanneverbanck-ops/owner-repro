@@ -68,7 +68,7 @@ button{cursor:pointer}
 
 .quote{background:linear-gradient(135deg,var(--rose-soft),var(--lav-soft) 60%,var(--sky-soft));border-radius:24px;padding:22px 20px 16px}
 .quote blockquote{margin:0;font-family:var(--f-quote);font-style:italic;font-size:1.6rem;line-height:1.2;text-wrap:balance}
-.ghost{background:none;border:0;padding:6px 0;color:var(--muted);font-weight:700;font-size:.82rem}
+.ghost{background:none;border:0;padding:6px 0;color:var(--muted);font-weight:700;font-size:.82rem;white-space:nowrap}
 .ghost:hover{color:var(--ink)}
 
 .seg{display:flex;background:var(--sunk);border-radius:14px;padding:4px;gap:4px}
@@ -233,6 +233,46 @@ const HABITS=[
   {id:"sleep",label:"Me coucher sans téléphone",color:"lav"}
 ];
 const MOODS=[{v:1,e:"😞",l:"Difficile",c:"rose"},{v:2,e:"😕",l:"Bof",c:"peach"},{v:3,e:"😐",l:"Neutre",c:"butter"},{v:4,e:"🙂",l:"Bien",c:"sky"},{v:5,e:"😄",l:"Super",c:"sage"}];
+const FACTS=[
+ ["Toxicologie · Chat","Toutes les parties du lys (Lilium, Hemerocallis), même le pollen ou l'eau du vase, peuvent provoquer une insuffisance rénale aiguë chez le chat. Toute exposition est une urgence."],
+ ["Toxicologie · Chien","Le xylitol (chewing-gums, dentifrices) déclenche une libération massive d'insuline chez le chien : hypoglycémie sévère en moins d'une heure, et atteinte hépatique à plus forte dose."],
+ ["Toxicologie · Chat","Le paracétamol est toxique pour le chat, qui glucuronide mal : méthémoglobinémie (muqueuses brunes) et œdème de la face et des pattes. L'antidote est la N-acétylcystéine."],
+ ["Urgences · Chat","Un chat mâle obstrué qui est bradycarde doit faire penser à une hyperkaliémie. C'est une urgence vitale : stabiliser le cœur (gluconate de calcium) avant de lever l'obstruction."],
+ ["Gastro-entérologie · Cheval","Le cheval ne peut presque pas vomir à cause d'un cardia très puissant. En cas de reflux gastrique, le sondage nasogastrique évite la rupture de l'estomac."],
+ ["Urgences · Cheval","En colique, une fréquence cardiaque qui reste au-dessus de 60 bpm malgré l'analgésie oriente vers une lésion grave, souvent chirurgicale."],
+ ["NAC · Lapin","Un lapin qui ne mange plus depuis 12 à 24 h risque une stase digestive et une lipidose hépatique. L'anorexie chez le lapin n'attend jamais le lendemain."],
+ ["Médecine interne · Chat","Un chat en surpoids qui arrête de manger quelques jours peut développer une lipidose hépatique. Le traitement repose surtout sur la renutrition, souvent par sonde."],
+ ["Pharmacologie · Chien","Les colleys, bergers australiens et shetlands portent souvent la mutation MDR1 (ABCB1) : l'ivermectine et d'autres molécules passent la barrière hémato-encéphalique et deviennent neurotoxiques."],
+ ["Toxicologie · Chat","Une pipette de perméthrine pour chien appliquée sur un chat provoque tremblements et convulsions. On lave le chat au liquide vaisselle et on contrôle les convulsions (méthocarbamol)."],
+ ["Toxicologie · Chien","Raisins et raisins secs peuvent causer une insuffisance rénale aiguë chez le chien, sans dose sûre connue. L'acide tartrique serait en cause."],
+ ["Toxicologie · Chien","Plus le chocolat est noir, plus il contient de théobromine : le chocolat noir est bien plus dangereux que le chocolat au lait, et le chocolat blanc en contient très peu."],
+ ["Endocrinologie · Chat","L'hyperthyroïdie augmente le débit de filtration glomérulaire et peut masquer une maladie rénale. On recontrôle la créatinine une fois la T4 normalisée."],
+ ["Endocrinologie · Chien","Un rapport Na/K inférieur à 27 évoque un hypocorticisme (maladie d'Addison). Le diagnostic se confirme par un test de stimulation à l'ACTH."],
+ ["Endocrinologie · Chien","Chez le chien, les corticoïdes induisent une isoenzyme des PAL : des PAL très augmentées font penser à un Cushing ou à une corticothérapie."],
+ ["Endocrinologie · Chat","Un chat diabétique peut entrer en rémission si l'insuline est commencée tôt, avec une alimentation riche en protéines et pauvre en glucides."],
+ ["Endocrinologie · Chat","Le stress peut faire monter la glycémie du chat au-dessus de 15 mmol/L. La fructosamine, qui reflète les 2 à 3 dernières semaines, aide à distinguer stress et diabète."],
+ ["Orthopédie · Cheval","La cryothérapie des pieds (pieds dans la glace) pendant la phase de développement aide à prévenir la fourbure chez un cheval à risque, par exemple en cas de sepsis."],
+ ["Production · Bovins","La vache en hypocalcémie post-partum (fièvre de lait) est souvent en décubitus sternal, la tête tournée vers le flanc. Le calcium se donne en IV lente en surveillant le cœur."],
+ ["Examen clinique","Un temps de recoloration capillaire supérieur à 2 secondes suggère une mauvaise perfusion périphérique (choc, déshydratation)."],
+ ["Maladies infectieuses · Chien","La leptospirose est une zoonose qui touche reins et foie. La doxycycline est donnée pour éliminer le portage rénal. Gants obligatoires pour manipuler les urines."],
+ ["Cardiologie · Chat","Paralysie brutale des postérieurs, membres froids, douleur, pouls fémoral absent : c'est une thromboembolie aortique, souvent secondaire à une cardiomyopathie hypertrophique."],
+ ["Reproduction · Chienne","Une chienne non stérilisée qui boit beaucoup 4 à 8 semaines après ses chaleurs : penser au pyomètre. Le traitement de choix est l'ovario-hystérectomie."],
+ ["Maladies infectieuses · Chien","Le parvovirus survit des mois dans l'environnement et résiste à beaucoup de désinfectants. L'eau de Javel diluée reste une référence pour l'inactiver."],
+ ["Biochimie","L'ictère devient visible sur les muqueuses quand la bilirubine dépasse environ 2 à 3 mg/dL (35 à 50 µmol/L)."],
+ ["Gastro-entérologie · Chien","La régurgitation est passive, sans effort abdominal, avec des aliments non digérés : elle oriente vers l'œsophage (mégaœsophage), pas vers l'estomac."],
+ ["Néphrologie","Une densité urinaire supérieure à 1,030 chez le chien et 1,035 chez le chat montre que les reins concentrent correctement."],
+ ["Néonatologie · Cheval","Règle des 1-2-3 du poulain : debout en 1 h, tète en 2 h, placenta expulsé en 3 h. On vérifie le transfert d'immunité (IgG) à 12–24 h."],
+ ["NAC · Lapin","Les dents du lapin poussent toute sa vie. Une alimentation riche en foin les use : sans foin, malocclusions et abcès dentaires sont fréquents."],
+ ["Anesthésie · Chien","Chez les brachycéphales (bouledogue, carlin), on extube le plus tard possible au réveil, quand l'animal tolère mal la sonde, à cause de l'obstruction des voies respiratoires."],
+ ["Hématologie · Chien","Une anémie avec plus de 60 000 réticulocytes/µL chez le chien est régénérative : on cherche une hémorragie ou une hémolyse plutôt qu'une atteinte de la moelle."],
+ ["Parasitologie · Chien","La babésiose, transmise par les tiques, provoque une anémie hémolytique : fièvre, abattement et urines foncées (hémoglobinurie)."],
+ ["NAC · Oiseaux","Une poêle anti-adhésive (PTFE) qui surchauffe dégage des fumées mortelles pour les oiseaux en quelques minutes."],
+ ["Toxicologie · Chien","L'antigel (éthylène glycol) provoque une insuffisance rénale aiguë avec des cristaux d'oxalate de calcium dans les urines. L'antidote (fomépizole ou éthanol) doit être donné dans les premières heures."],
+ ["Urgences · Chien","En coup de chaleur, on refroidit avec de l'eau tempérée, pas glacée, et on arrête vers 39,5 °C pour éviter l'hypothermie de rebond."],
+ ["Traumatologie · Chat","Le syndrome du chat parachutiste associe souvent trauma thoracique (pneumothorax), fracture du palais dur et fractures des membres."],
+ ["Urgences · Chien","Dilatation-torsion de l'estomac : en radiographie en décubitus latéral droit, le pylore déplacé dessine l'image caractéristique en « double bulle » ou « bras de Popeye »."],
+ ["Toxicologie · Chien","Une pile bouton avalée peut brûler la muqueuse de l'œsophage en quelques heures. C'est une urgence endoscopique."]
+];
 const LEVELS=["À voir","Lu","Revu","Maîtrisé"];
 const COLORS=["sky","lav","rose","sage","peach","butter"];
 const QUOTES=[
@@ -269,7 +309,7 @@ function migrate(s){const b=blank();s=Object.assign(b,s||{});for(const p in PROJ
 let S=blank();
 try{const raw=localStorage.getItem(LS);if(raw)S=migrate(JSON.parse(raw))}catch(e){}
 const T=todayK();
-const ui={mmonth:monthStart(T),cfilter:"todo",openCand:null,tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
+const ui={fact:0,mmonth:monthStart(T),cfilter:"todo",openCand:null,tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
 try{const u=JSON.parse(localStorage.getItem(LS+"-ui")||"{}");if(u.tab)ui.tab=u.tab;if(u.proj)ui.proj=u.proj}catch(e){}
 
 
@@ -534,6 +574,8 @@ function vHome(){
   const hour=new Date().getHours();
   let h=head(cap(fmt(T,{weekday:"long",day:"numeric",month:"long"})),hour<18?"Bonjour ✿":"Bonsoir ✿");
   h+=`<section class="quote"><span class="eyebrow">Pensée du jour</span><blockquote style="margin-top:8px">${esc(QUOTES[qi])}</blockquote><div class="row" style="justify-content:flex-end"><button class="ghost" data-act="nextQuote">Une autre pensée ›</button></div></section>`;
+  {const fi=((Math.floor(parseKey(T)/864e5)*7+ui.fact)%FACTS.length+FACTS.length)%FACTS.length,[tag,txt]=FACTS[fi];
+  h+=`<section class="tint c-sage stack" style="gap:8px"><div class="row between wrap"><span class="eyebrow">Le savais-tu ?</span><span class="chip" style="background:var(--surface)">${esc(tag)}</span></div><p style="font-size:1rem;line-height:1.5">${esc(txt)}</p><div class="row between"><span class="small muted">Infos indicatives, à vérifier dans tes cours.</span><button class="ghost" data-act="nextFact">Une autre ›</button></div></section>`;}
   h+=`<section class="card stack"><div class="row between"><h2>Aujourd'hui</h2><button class="ghost" data-act="go" data-tab="agenda">Agenda ›</button></div>`;
   if(!evs.length&&!tasks.length&&!sess.length&&!late.length)h+=`<div class="empty">Rien de prévu. Ajoute une tâche avec une date ou importe ton calendrier Apple.</div>`;
   if(evs.length)h+=`<div>${evs.map(evRow).join("")}</div>`;
@@ -741,6 +783,7 @@ document.addEventListener("click",e=>{
     case"go":ui.tab=D.tab;render();scrollTo(0,0);return;
     case"openProj":ui.tab="proj";ui.proj=D.p;ui.pview="list";render();scrollTo(0,0);return;
     case"nextQuote":ui.quote++;break;
+    case"nextFact":ui.fact++;break;
     case"proj":ui.proj=D.p;break;
     case"pview":ui.pview=D.v;break;
     case"pweek":ui.pweek=addDays(ui.pweek,7*+D.n);break;
