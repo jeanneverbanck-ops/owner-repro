@@ -477,8 +477,22 @@ function importICS(text,fileName){
   save();return{name,n:list.length};
 }
 
+/* ---------- calendriers synchronisés par Claude (fichiers publiés avec la page) ---------- */
+const FEEDS=[{name:"Travail",file:"cal-travail.txt"}];
+let FEED_EVENTS=[];const FEED_INFO={};
+async function loadFeeds(){
+  for(const f of FEEDS){try{
+    const r=await fetch(f.file,{cache:"no-store"});if(!r.ok)throw 0;const text=await r.text();
+    const m=text.match(/X-CLAUDE-FETCHED:(\S+)/);const {events}=parseICS(text);
+    const list=expand(events,f.name).map(e=>Object.assign(e,{src:"feed"}));
+    FEED_EVENTS=FEED_EVENTS.filter(e=>e.cal!==f.name).concat(list);
+    FEED_INFO[f.name]={n:list.length,at:m?m[1].slice(0,10):""};
+  }catch(e){FEED_INFO[f.name]={error:true}}}
+  render();
+}
+
 /* ---------- queries ---------- */
-function eventsOn(k){return S.events.filter(e=>{const s=e.start.slice(0,10);
+function eventsOn(k){return S.events.concat(FEED_EVENTS).filter(e=>{const s=e.start.slice(0,10);
   if(e.allDay){const end=(e.end||addDays(s,1)).slice(0,10);return k===s||(k>=s&&k<end)}return s===k})
   .sort((a,b)=>(b.allDay-a.allDay)||a.start.localeCompare(b.start))}
 function tasksOn(k){const r=[];for(const p in PROJ)for(const t of S.projects[p].tasks)if(t.date===k)r.push({p,t});return r}
@@ -502,7 +516,7 @@ function monthGrid(mk,sel,dotsFn,act,examFn){
 function monthHead(mk,act){return`<div class="mhead"><button class="nav" data-act="${act}" data-n="-1" aria-label="Mois précédent">‹</button><h2>${fmt(mk,{month:"long",year:"numeric"})}</h2><button class="nav" data-act="${act}" data-n="1" aria-label="Mois suivant">›</button></div>`}
 function head(eyebrow,title,sub){return`<header class="top"><div class="stack" style="gap:4px"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div>${syncBadge()}</header>`}
 function evRow(e){const time=e.allDay?"Journée":e.start.slice(11,16);
-  return`<div class="ev c-sky"><span class="time">${time}</span><span class="stripe"></span><div class="grow"><div style="font-weight:700">${esc(e.title)}</div>${e.loc?`<div class="small muted">${esc(e.loc)}</div>`:""}${!e.allDay&&e.end?`<div class="small muted">jusqu'à ${e.end.slice(11,16)}</div>`:""}</div>${e.src==="manual"?`<button class="x" data-act="delEvent" data-id="${e.id}" aria-label="Supprimer l'événement">×</button>`:""}</div>`}
+  return`<div class="ev c-sky"><span class="time">${time}</span><span class="stripe"></span><div class="grow"><div style="font-weight:700">${esc(e.title)}</div>${e.src==="feed"?`<span class="chip c-sky" style="margin-top:2px">${esc(e.cal)}</span>`:""}${e.loc?`<div class="small muted">${esc(e.loc)}</div>`:""}${!e.allDay&&e.end?`<div class="small muted">jusqu'à ${e.end.slice(11,16)}</div>`:""}</div>${e.src==="manual"?`<button class="x" data-act="delEvent" data-id="${e.id}" aria-label="Supprimer l'événement">×</button>`:""}</div>`}
 function taskRow(p,t,showProj){const c=PROJ[p].color;const late=t.date&&!t.done&&t.date<T;
   return`<div class="item c-${c} ${t.done?"done":""}">${chk(t.done,"toggleTask",`data-p="${p}" data-id="${t.id}"`)}<div class="t">${esc(t.text)}${showProj?` <span class="chip">${PROJ[p].name}</span>`:""}${t.note&&!showProj?`<div class="small muted">${esc(t.note)}</div>`:""}</div>${t.date&&!showProj?`<span class="chip ${late?"late":""}">${relDay(t.date)}</span>`:""}<button class="x" data-act="delTask" data-p="${p}" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
 function persoRow(t){return`<div class="item c-butter ${t.done?"done":""}">${chk(t.done,"togglePerso",`data-id="${t.id}"`)}<div class="t">${esc(t.text)}</div><button class="x" data-act="delPerso" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
@@ -555,6 +569,7 @@ function vAgenda(){
   if(sess.length)h+=`<div class="list">${sess.map(s=>sessRow(s)).join("")}</div>`;
   h+=`<details><summary>Ajouter un événement</summary><form class="add c-sky" data-form="addEvent" style="margin-top:10px"><input class="field" id="ev-title" name="title" placeholder="Titre" required><input class="field sm" type="date" name="date" value="${ui.aday}" required><input class="field sm" type="time" name="from" aria-label="Début"><input class="field sm" type="time" name="to" aria-label="Fin"><button class="btn">Ajouter</button></form></details></section>`;
   h+=`<section class="card stack c-sky"><details ${S.cals.length?"":"open"}><summary>Calendrier Apple</summary><div class="stack" style="margin-top:10px">`;
+  h+=`<div class="list">${FEEDS.map(f=>{const i=FEED_INFO[f.name]||{};return`<div class="item"><div class="t"><b>${esc(f.name)}</b> <span class="chip c-sage">Synchronisé</span><div class="small muted">${i.error?"Impossible de charger ce calendrier pour l'instant.":i.n==null?"Chargement…":`${i.n} événements · mis à jour le ${i.at?fmt(i.at,{day:"numeric",month:"long"}):"—"}. Demande à Claude de le rafraîchir.`}</div></div></div>`}).join("")}</div>`;
   if(S.cals.length)h+=`<div class="list">${S.cals.map(c=>`<div class="item"><div class="t"><b>${esc(c.name)}</b><div class="small muted">${c.count} événements · importé le ${fmt(c.at,{day:"numeric",month:"short"})}</div></div><button class="x" data-act="delCal" data-name="${esc(c.name)}" aria-label="Retirer ce calendrier">×</button></div>`).join("")}</div>`;
   h+=`<label class="btn" style="text-align:center;display:block">Importer un fichier .ics<input type="file" id="ics" accept=".ics,text/calendar" hidden></label><p id="icsmsg" class="small muted"></p>
   <ol class="small muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
@@ -795,5 +810,6 @@ document.addEventListener("change",e=>{
 applySeed();applyCandSeed();
 render();
 connect(0);
+loadFeeds();
 })();
 </script>
