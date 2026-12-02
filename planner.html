@@ -478,7 +478,8 @@ function importICS(text,fileName){
 }
 
 /* ---------- calendriers synchronisés par Claude (fichiers publiés avec la page) ---------- */
-const FEEDS=[{name:"Travail",file:"cal-travail.txt"}];
+const FEEDS=[{name:"Travail",file:"cal-travail.txt",color:"sky"},{name:"Perso",file:"cal-perso.txt",color:"rose"}];
+const feedColor=n=>(FEEDS.find(f=>f.name===n)||{}).color||"sky";
 let FEED_EVENTS=[];const FEED_INFO={};
 async function loadFeeds(){
   for(const f of FEEDS){try{
@@ -516,7 +517,7 @@ function monthGrid(mk,sel,dotsFn,act,examFn){
 function monthHead(mk,act){return`<div class="mhead"><button class="nav" data-act="${act}" data-n="-1" aria-label="Mois précédent">‹</button><h2>${fmt(mk,{month:"long",year:"numeric"})}</h2><button class="nav" data-act="${act}" data-n="1" aria-label="Mois suivant">›</button></div>`}
 function head(eyebrow,title,sub){return`<header class="top"><div class="stack" style="gap:4px"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div>${syncBadge()}</header>`}
 function evRow(e){const time=e.allDay?"Journée":e.start.slice(11,16);
-  return`<div class="ev c-sky"><span class="time">${time}</span><span class="stripe"></span><div class="grow"><div style="font-weight:700">${esc(e.title)}</div>${e.src==="feed"?`<span class="chip c-sky" style="margin-top:2px">${esc(e.cal)}</span>`:""}${e.loc?`<div class="small muted">${esc(e.loc)}</div>`:""}${!e.allDay&&e.end?`<div class="small muted">jusqu'à ${e.end.slice(11,16)}</div>`:""}</div>${e.src==="manual"?`<button class="x" data-act="delEvent" data-id="${e.id}" aria-label="Supprimer l'événement">×</button>`:""}</div>`}
+  return`<div class="ev c-${e.src==="feed"?feedColor(e.cal):"sky"}"><span class="time">${time}</span><span class="stripe"></span><div class="grow"><div style="font-weight:700">${esc(e.title)}</div>${e.src==="feed"?`<span class="chip c-${feedColor(e.cal)}" style="margin-top:2px">${esc(e.cal)}</span>`:""}${e.loc?`<div class="small muted">${esc(e.loc)}</div>`:""}${!e.allDay&&e.end?`<div class="small muted">jusqu'à ${e.end.slice(11,16)}</div>`:""}</div>${e.src==="manual"?`<button class="x" data-act="delEvent" data-id="${e.id}" aria-label="Supprimer l'événement">×</button>`:""}</div>`}
 function taskRow(p,t,showProj){const c=PROJ[p].color;const late=t.date&&!t.done&&t.date<T;
   return`<div class="item c-${c} ${t.done?"done":""}">${chk(t.done,"toggleTask",`data-p="${p}" data-id="${t.id}"`)}<div class="t">${esc(t.text)}${showProj?` <span class="chip">${PROJ[p].name}</span>`:""}${t.note&&!showProj?`<div class="small muted">${esc(t.note)}</div>`:""}</div>${t.date&&!showProj?`<span class="chip ${late?"late":""}">${relDay(t.date)}</span>`:""}<button class="x" data-act="delTask" data-p="${p}" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
 function persoRow(t){return`<div class="item c-butter ${t.done?"done":""}">${chk(t.done,"togglePerso",`data-id="${t.id}"`)}<div class="t">${esc(t.text)}</div><button class="x" data-act="delPerso" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
@@ -558,7 +559,7 @@ function vHome(){
 
 function vAgenda(){
   let h=head("Planning","Agenda","Tes événements Apple, tes tâches datées et tes révisions.");
-  const dots=k=>{const r=[];if(eventsOn(k).length)r.push("sky");if(candEventsOn(k).length)r.push("lav");tasksOn(k).forEach(x=>r.push(PROJ[x.p].color));sessionsOn(k).forEach(s=>{const sb=subj(s.subj);r.push(sb?sb.color:"butter")});return[...new Set(r)]};
+  const dots=k=>{const r=[];eventsOn(k).forEach(e=>r.push(e.src==="feed"?feedColor(e.cal):"sky"));if(candEventsOn(k).length)r.push("lav");tasksOn(k).forEach(x=>r.push(PROJ[x.p].color));sessionsOn(k).forEach(s=>{const sb=subj(s.subj);r.push(sb?sb.color:"butter")});return[...new Set(r)]};
   h+=`<section class="card c-sky">${monthHead(ui.amonth,"amonth")}${monthGrid(ui.amonth,ui.aday,dots,"aday")}</section>`;
   const evs=eventsOn(ui.aday),tasks=tasksOn(ui.aday),sess=sessionsOn(ui.aday),ce=candEventsOn(ui.aday);
   h+=`<section class="card stack"><h2>${cap(fmt(ui.aday,{weekday:"long",day:"numeric",month:"long"}))}</h2>`;
