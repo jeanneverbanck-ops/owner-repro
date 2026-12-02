@@ -478,7 +478,7 @@ function importICS(text,fileName){
 }
 
 /* ---------- calendriers synchronisés par Claude (fichiers publiés avec la page) ---------- */
-const FEEDS=[{name:"Travail",file:"cal-travail.txt",color:"sky"},{name:"Perso",file:"cal-perso.txt",color:"rose"}];
+const FEEDS=[{name:"Travail",file:"cal-travail.txt",color:"sky"},{name:"Perso",file:"cal-perso.txt",color:"rose"},{name:"Collab hôpital",file:"cal-hopital.txt",color:"peach"}];
 const feedColor=n=>(FEEDS.find(f=>f.name===n)||{}).color||"sky";
 let FEED_EVENTS=[];const FEED_INFO={};
 async function loadFeeds(){
