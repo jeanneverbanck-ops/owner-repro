@@ -153,6 +153,20 @@ details[open]>summary::after{content:" −"}
 .ring{flex:none}
 .empty{padding:14px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.9rem;text-align:center}
 
+/* humeur */
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mood{border:2px solid transparent;background:var(--sunk);border-radius:16px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;font-weight:700;color:var(--muted)}
+.mood .em{font-size:1.7rem;line-height:1.1;filter:grayscale(.35);opacity:.8}
+.mood[aria-pressed="true"]{background:var(--cs);border-color:var(--c);color:var(--ink)}
+.mood[aria-pressed="true"] .em{filter:none;opacity:1}
+.mday{border:0;background:none;border-radius:12px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums;padding:3px 0}
+.mday .em{font-size:1.15rem;line-height:1}
+.mday .nil{width:6px;height:6px;border-radius:50%;background:var(--line);margin:5px 0}
+.mday[aria-pressed="true"]{background:var(--peach-soft);color:var(--ink)}
+.mday.out{visibility:hidden}
+.stack-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--sunk)}
+.stack-bar i{display:block;height:100%;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem}
 /* candidatures */
 .stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stat4 div{background:var(--surface);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
@@ -218,6 +232,7 @@ const HABITS=[
   {id:"wake",label:"Me réveiller sans téléphone",color:"butter"},
   {id:"sleep",label:"Me coucher sans téléphone",color:"lav"}
 ];
+const MOODS=[{v:1,e:"😞",l:"Difficile",c:"rose"},{v:2,e:"😕",l:"Bof",c:"peach"},{v:3,e:"😐",l:"Neutre",c:"butter"},{v:4,e:"🙂",l:"Bien",c:"sky"},{v:5,e:"😄",l:"Super",c:"sage"}];
 const LEVELS=["À voir","Lu","Revu","Maîtrisé"];
 const COLORS=["sky","lav","rose","sage","peach","butter"];
 const QUOTES=[
@@ -254,7 +269,7 @@ function migrate(s){const b=blank();s=Object.assign(b,s||{});for(const p in PROJ
 let S=blank();
 try{const raw=localStorage.getItem(LS);if(raw)S=migrate(JSON.parse(raw))}catch(e){}
 const T=todayK();
-const ui={cfilter:"todo",openCand:null,tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
+const ui={mmonth:monthStart(T),cfilter:"todo",openCand:null,tab:"home",proj:"tfg",pview:"list",pweek:weekStart(T),amonth:monthStart(T),aday:T,wday:T,rmonth:monthStart(T),rday:T,openSubj:null,confirm:null,quote:0,syncState:"local"};
 try{const u=JSON.parse(localStorage.getItem(LS+"-ui")||"{}");if(u.tab)ui.tab=u.tab;if(u.proj)ui.proj=u.proj}catch(e){}
 
 
@@ -584,13 +599,40 @@ function vWell(){
   let perfect=0;for(let i=0;i<7;i++)if(wellCount(addDays(ws,i))===HABITS.length)perfect++;
   let streak=0;for(let x=T;wellCount(x)===HABITS.length;x=addDays(x,-1))streak++;
   h+=`<section class="tint c-peach row">${ring(wc/HABITS.length,70,"peach",`${wc}/${HABITS.length}`)}<div class="grow"><h2>${k===T?"Aujourd'hui":cap(fmt(k,{weekday:"long",day:"numeric"}))}</h2><p class="small muted">${perfect} journée${perfect>1?"s":""} parfaite${perfect>1?"s":""} cette semaine${streak>1?` · série de ${streak} jours`:""}</p></div></section>`;
+  {const mv=d.mood||0,m=MOODS.find(x=>x.v===mv);
+  h+=`<section class="card stack"><div class="row between"><h2>Comment je me suis sentie ?</h2>${m?`<span class="chip c-${m.c}">${m.l}</span>`:""}</div><div class="moods">${MOODS.map(x=>`<button class="mood c-${x.c}" aria-pressed="${x.v===mv}" data-act="mood" data-v="${x.v}"><span class="em" aria-hidden="true">${x.e}</span>${x.l}</button>`).join("")}</div><textarea class="field" id="moodnote-${k}" data-input="moodnote" rows="2" placeholder="Un mot sur ta journée (facultatif)…" style="min-height:56px;height:64px">${esc(d.moodNote||"")}</textarea></section>`;}
   h+=`<div class="stack" style="gap:10px">`;
   for(const hb of HABITS){const on=habitDone(hb,d),v=d[hb.id]||0;
     if(hb.type==="water"){h+=`<div class="habit c-${hb.color} ${on?"on":""}" style="flex-direction:column;align-items:stretch"><div class="row"><span class="lbl">${hb.label}</span><span class="num small muted">${(v*0.25).toFixed(2).replace(".",",").replace(/0$/,"")} L / 2 L</span></div><div class="glasses">${Array.from({length:hb.target},(_,i)=>`<button class="glass ${i<v?"full":""}" data-act="water" data-n="${i+1}" aria-label="${i+1} verre${i?"s":""}"></button>`).join("")}</div></div>`}
     else if(hb.type==="count"){h+=`<div class="habit c-${hb.color} ${on?"on":""}"><span class="lbl">${hb.label}<br><span class="small muted num">${v} / ${hb.target} pages</span></span><div class="stepper"><button data-act="pages" data-n="-1" aria-label="Moins une page">−</button><button data-act="pages" data-n="1" aria-label="Plus une page">+</button><button data-act="pages" data-n="10" aria-label="Plus dix pages" style="width:auto;padding:0 8px">+10</button></div></div>`}
     else h+=`<div class="habit c-${hb.color} ${on?"on":""}"><span class="lbl">${hb.label}</span><button class="toggle" role="switch" aria-checked="${on}" aria-label="${hb.label}" data-act="habit" data-h="${hb.id}"></button></div>`;
   }
-  return h+`</div>`;
+  return h+`</div>`+moodMonth();
+}
+function moodMonth(){
+  const mk=ui.mmonth,first=parseKey(mk),dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  const days=[];for(let i=0;i<dim;i++)days.push(addDays(mk,i));
+  const past=days.filter(k=>k<=T),rec=past.map(k=>day(k).mood).filter(Boolean);
+  const cnt=MOODS.map(m=>rec.filter(v=>v===m.v).length),avg=rec.length?rec.reduce((a,b)=>a+b,0)/rec.length:0;
+  const am=MOODS[Math.max(0,Math.round(avg)-1)];
+  const perfect=past.filter(k=>wellCount(k)===HABITS.length).length;
+  const hp={};for(const hb of HABITS)hp[hb.id]=past.filter(k=>habitDone(hb,day(k))).length;
+  let h=`<section class="card stack c-peach"><span class="eyebrow">Bilan du mois</span>${monthHead(mk,"mmonth")}`;
+  h+=`<div class="grid7">`+["L","M","M","J","V","S","D"].map(x=>`<div class="dow">${x}</div>`).join("");
+  const off=(first.getDay()+6)%7;for(let i=0;i<off;i++)h+=`<span class="mday out"></span>`;
+  for(const k of days){const m=MOODS.find(x=>x.v===day(k).mood);
+    h+=`<button class="mday" aria-pressed="${k===ui.wday}" data-act="wday" data-k="${k}" aria-label="${fmt(k,{day:"numeric",month:"long"})}${m?" : "+m.l:""}">${m?`<span class="em">${m.e}</span>`:`<span class="nil"></span>`}<span style="${k===T?"color:var(--peach);font-weight:800":""}">${parseKey(k).getDate()}</span></button>`}
+  h+=`</div>`;
+  if(!rec.length)h+=`<div class="empty">Aucune humeur notée ce mois-ci. Choisis un smiley ci-dessus pour commencer.</div>`;
+  else{
+    h+=`<div class="row" style="gap:14px"><span style="font-size:2.6rem;line-height:1" aria-hidden="true">${am.e}</span><div class="grow"><h3>Plutôt ${am.l.toLowerCase()}</h3><p class="small muted num">Moyenne ${avg.toFixed(1).replace(".",",")} / 5 · ${rec.length} jour${rec.length>1?"s":""} noté${rec.length>1?"s":""} sur ${past.length}</p></div></div>`;
+    h+=`<div class="stack-bar">${MOODS.map((m,i)=>cnt[i]?`<i class="c-${m.c}" style="width:${cnt[i]/rec.length*100}%" title="${m.l}"></i>`:"").join("")}</div>`;
+    h+=`<div class="legend">${MOODS.map((m,i)=>`<span>${m.e} ${m.l} <b class="num">${cnt[i]}</b></span>`).join("")}</div>`;
+  }
+  if(past.length){h+=`<div class="stack" style="gap:8px"><h3>Habitudes ce mois</h3><p class="small muted">${perfect} journée${perfect>1?"s":""} parfaite${perfect>1?"s":""} sur ${past.length}</p>`;
+    for(const hb of HABITS){const f=hp[hb.id]/past.length;h+=`<div class="c-${hb.color}"><div class="row between small"><span>${hb.label}</span><span class="num muted">${hp[hb.id]}/${past.length}</span></div><div class="bar"><i style="width:${f*100}%"></i></div></div>`}
+    h+=`</div>`}
+  return h+`</section>`;
 }
 
 function vRev(){
@@ -690,7 +732,9 @@ document.addEventListener("click",e=>{
     case"aday":ui.aday=D.k;if(D.k.slice(0,7)!==ui.amonth.slice(0,7))ui.amonth=monthStart(D.k);break;
     case"rmonth":ui.rmonth=addMonths(ui.rmonth,+D.n);break;
     case"rday":ui.rday=D.k;if(D.k.slice(0,7)!==ui.rmonth.slice(0,7))ui.rmonth=monthStart(D.k);break;
-    case"wday":ui.wday=D.k;break;
+    case"wday":ui.wday=D.k;if(D.k.slice(0,7)!==ui.mmonth.slice(0,7))ui.mmonth=monthStart(D.k);break;
+    case"mmonth":ui.mmonth=addMonths(ui.mmonth,+D.n);break;
+    case"mood":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));const n=+D.v;d.mood=d.mood===n?0:n;save();break}
     case"toggleTask":{const t=findTask(D.p,D.id);if(t){t.done=!t.done;t.doneAt=t.done?T:null;save()}break}
     case"delTask":S.projects[D.p].tasks=S.projects[D.p].tasks.filter(t=>t.id!==D.id);save();break;
     case"clearDone":S.projects[ui.proj].tasks=S.projects[ui.proj].tasks.filter(t=>!t.done);save();break;
@@ -734,7 +778,9 @@ document.addEventListener("submit",e=>{
 });
 let noteTimer=null;
 document.addEventListener("input",e=>{
-  const t=e.target;if(t.dataset.input!=="note")return;
+  const t=e.target;
+  if(t.dataset.input==="moodnote"){const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));d.moodNote=t.value;clearTimeout(noteTimer);noteTimer=setTimeout(save,700);return}
+  if(t.dataset.input!=="note")return;
   S.projects[ui.proj].notes[ui.pweek]=t.value;clearTimeout(noteTimer);noteTimer=setTimeout(save,700);
 });
 document.addEventListener("change",e=>{
