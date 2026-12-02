@@ -234,7 +234,7 @@ const QUOTES=[
 
 /* ---------- state ---------- */
 const LS="petit-planner-v1";
-function blank(){return{v:1,events:[],cals:[],projects:{tfg:{tasks:[],notes:{}},alma:{tasks:[],notes:{}},scrubs:{tasks:[],notes:{}}},habits:{},subjects:[],sessions:[]}}
+function blank(){return{v:1,events:[],cals:[],projects:{tfg:{tasks:[],notes:{}},alma:{tasks:[],notes:{}},scrubs:{tasks:[],notes:{}}},habits:{},subjects:[],sessions:[],perso:[]}}
 function migrate(s){const b=blank();s=Object.assign(b,s||{});for(const p in PROJ){s.projects[p]=Object.assign({tasks:[],notes:{}},s.projects[p]||{})}return s}
 let S=blank();
 try{const raw=localStorage.getItem(LS);if(raw)S=migrate(JSON.parse(raw))}catch(e){}
@@ -449,6 +449,7 @@ function evRow(e){const time=e.allDay?"Journée":e.start.slice(11,16);
   return`<div class="ev c-sky"><span class="time">${time}</span><span class="stripe"></span><div class="grow"><div style="font-weight:700">${esc(e.title)}</div>${e.loc?`<div class="small muted">${esc(e.loc)}</div>`:""}${!e.allDay&&e.end?`<div class="small muted">jusqu'à ${e.end.slice(11,16)}</div>`:""}</div>${e.src==="manual"?`<button class="x" data-act="delEvent" data-id="${e.id}" aria-label="Supprimer l'événement">×</button>`:""}</div>`}
 function taskRow(p,t,showProj){const c=PROJ[p].color;const late=t.date&&!t.done&&t.date<T;
   return`<div class="item c-${c} ${t.done?"done":""}">${chk(t.done,"toggleTask",`data-p="${p}" data-id="${t.id}"`)}<div class="t">${esc(t.text)}${showProj?` <span class="chip">${PROJ[p].name}</span>`:""}${t.note&&!showProj?`<div class="small muted">${esc(t.note)}</div>`:""}</div>${t.date&&!showProj?`<span class="chip ${late?"late":""}">${relDay(t.date)}</span>`:""}<button class="x" data-act="delTask" data-p="${p}" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
+function persoRow(t){return`<div class="item c-butter ${t.done?"done":""}">${chk(t.done,"togglePerso",`data-id="${t.id}"`)}<div class="t">${esc(t.text)}</div><button class="x" data-act="delPerso" data-id="${t.id}" aria-label="Supprimer">×</button></div>`}
 function sessRow(s,showDate){const sb=subj(s.subj);const c=sb?sb.color:"sky";
   return`<div class="item c-${c} ${s.done?"done":""}">${chk(s.done,"toggleSess",`data-id="${s.id}"`)}<div class="t"><b>${esc(sb?sb.name:"Révision")}</b>${s.topic?` · ${esc(s.topic)}`:""}</div>${showDate?`<span class="chip">${relDay(s.date)}</span>`:""}<button class="x" data-act="delSess" data-id="${s.id}" aria-label="Supprimer">×</button></div>`}
 
@@ -468,6 +469,11 @@ function vHome(){
   if(tasks.length||late.length)h+=`<div class="list">${late.map(x=>taskRow(x.p,x.t,true).replace('class="t">','class="t"><span class="chip late">En retard</span> ')).join("")}${tasks.map(x=>taskRow(x.p,x.t,true)).join("")}</div>`;
   if(sess.length)h+=`<div class="list">${sess.map(s=>sessRow(s)).join("")}</div>`;
   h+=`</section>`;
+  {const open=S.perso.filter(t=>!t.done),done=S.perso.filter(t=>t.done);
+  h+=`<section class="card stack c-butter"><div class="row between"><h2>Ma to-do perso</h2><span class="chip num">${open.length} à faire</span></div><form class="add" data-form="addPerso"><input class="field" id="perso-text" name="text" placeholder="Appeler maman, courses, rendez-vous…" required autocomplete="off"><button class="btn">Ajouter</button></form>`;
+  h+=open.length?`<div class="list">${open.map(persoRow).join("")}</div>`:`<div class="empty">Rien en attente. Ajoute ce qui te passe par la tête.</div>`;
+  if(done.length)h+=`<details><summary class="muted">Faites (${done.length})</summary><div class="list" style="margin-top:6px">${done.map(persoRow).join("")}</div><button class="ghost" data-act="clearPerso">Effacer les tâches faites</button></details>`;
+  h+=`</section>`;}
   h+=`<button class="card row c-peach" data-act="go" data-tab="well" style="border:0;text-align:left;width:100%">${ring(wc/HABITS.length,62,"peach",`${wc}/${HABITS.length}`)}<div class="grow"><h2>Bien-être</h2><p class="muted small">${wc===HABITS.length?"Journée parfaite, bravo !":HABITS.filter(x=>!habitDone(x,day(T))).slice(0,2).map(x=>x.label).join(" · ")}</p></div><span class="muted">›</span></button>`;
   h+=`<section class="stack" style="gap:10px"><h2>Mes projets</h2><div class="tiles">`;
   for(const p in PROJ){const ts=S.projects[p].tasks,open=ts.filter(t=>!t.done).length,f=ts.length?(ts.length-open)/ts.length:0;
@@ -616,6 +622,9 @@ document.addEventListener("click",e=>{
     case"habit":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));d[D.h]=!d[D.h];save();break}
     case"water":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));const n=+D.n;d.water=(d.water===n)?n-1:n;save();break}
     case"pages":{const d=S.habits[ui.wday]=Object.assign({},day(ui.wday));d.read=Math.max(0,(d.read||0)+ +D.n);save();break}
+    case"togglePerso":{const t=S.perso.find(x=>x.id===D.id);if(t){t.done=!t.done;save()}break}
+    case"delPerso":S.perso=S.perso.filter(x=>x.id!==D.id);save();break;
+    case"clearPerso":S.perso=S.perso.filter(x=>!x.done);save();break;
     case"toggleSess":{const s=S.sessions.find(x=>x.id===D.id);if(s){s.done=!s.done;save()}break}
     case"delSess":S.sessions=S.sessions.filter(x=>x.id!==D.id);save();break;
     case"openSubj":ui.openSubj=ui.openSubj===D.id?null:D.id;break;
@@ -634,6 +643,7 @@ document.addEventListener("submit",e=>{
     case"addEvent":{const title=(v.title||"").trim();if(!title||!v.date)return;const allDay=!v.from;
       const start=allDay?v.date:v.date+"T"+v.from;const end=allDay?addDays(v.date,1):v.date+"T"+(v.to||v.from);
       S.events.push({id:uid(),title,start,end,allDay,loc:"",src:"manual"});ui.aday=v.date;break}
+    case"addPerso":{const text=(v.text||"").trim();if(!text)return;S.perso.push({id:uid(),text,done:false});break}
     case"addSubj":{const name=(v.name||"").trim();if(!name)return;const s={id:uid(),name,exam:v.exam||"",color:COLORS[S.subjects.length%COLORS.length],chapters:[]};S.subjects.push(s);ui.openSubj=s.id;break}
     case"addChap":{const s=subj(D.s),name=(v.name||"").trim();if(!s||!name)return;s.chapters.push({id:uid(),name,level:0});break}
     case"setExam":{const s=subj(D.s);if(s)s.exam=v.exam||"";break}
